@@ -6,6 +6,7 @@ const year = z.string().regex(/^\d{4}-\d{2}$/).refine((value) => {
   const start = Number(value.slice(0, 4));
   return start >= 1000 && Number(value.slice(5)) === (start + 1) % 100;
 }, "Financial year must contain consecutive years");
+export const isFinancialYear = (value: unknown): value is string => year.safeParse(value).success;
 const amount = z.number().finite().nonnegative();
 const count = z.number().int().nonnegative();
 const base = { id: text, filed: text, financial_year: year.nullable() };

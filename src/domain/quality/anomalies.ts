@@ -29,6 +29,7 @@ function explain(issue: QualityIssue): Anomaly {
       whyItMatters = "Using the original accounts would show figures that differ from the explicitly revised filing.";
       break;
     case "version-conflict":
+    case "unavailable-accounts":
       handling = "All versions are retained and no primary value is selected for the year.";
       whyItMatters = "The available accounts versions do not establish a single authoritative value.";
       break;
@@ -58,6 +59,14 @@ function explain(issue: QualityIssue): Anomaly {
     case "money":
       whyItMatters = "An amount that cannot be represented safely in INR must not enter calculations.";
       break;
+    case "financial-range":
+      handling = "The affected comparison is unavailable; reported annual amounts are retained.";
+      whyItMatters = "A difference outside the safe integer range cannot be represented exactly in INR.";
+      break;
+    case "invalid-id-group":
+      handling = "All occurrences of the affected ID are excluded pending review.";
+      whyItMatters = "An invalid occurrence makes selection of the same filing ID unreliable.";
+      break;
     case "missing-financial":
       whyItMatters = "Missing or invalid accounts fields cannot be treated as zero or used in financial analysis.";
       break;
@@ -86,11 +95,12 @@ interface AnomalyInput {
   readonly occurrences: readonly NormalizedFiling[];
   readonly sources: readonly SourceRecord[];
   readonly processingIssues: readonly QualityIssue[];
+  readonly unavailableYears?: readonly string[];
 }
 
 /** Enrich processing findings and evaluate cross-record rules without changing source data. */
 export function detectAnomalies(input: AnomalyInput) {
-  const qualityIssues = reportDataQuality(input.unique, input.primary, input.occurrences);
+  const qualityIssues = reportDataQuality(input.unique, input.primary, input.occurrences, input.unavailableYears);
   const issues = [...input.processingIssues, ...qualityIssues];
   const anomalies: Anomaly[] = issues.flatMap((issue): Anomaly[] => {
     if (issue.id.startsWith("schema:") && issue.sourceIndices.length === 1) {

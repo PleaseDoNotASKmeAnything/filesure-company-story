@@ -1,10 +1,10 @@
 import type { FinancialSelection } from "./revisions";
-import type { SourceRef } from "./types";
+import type { QualityIssue, SourceRef } from "./types";
 
 export interface FinancialComparison {
   readonly previousYear: string;
   readonly revenueGrowthPct: number | null;
-  readonly profitMovementInr: number;
+  readonly profitMovementInr: number | null;
   readonly sources: readonly [SourceRef, SourceRef];
 }
 
@@ -36,6 +36,7 @@ export interface FinancialAnalysis {
   readonly lossMakingYears: readonly AnnualFinancials[];
   readonly missingYears: readonly string[];
   readonly unavailableYears: readonly string[];
+  readonly calculationIssues: readonly QualityIssue[];
 }
 
 function yearStart(year: string): number {
@@ -51,10 +52,9 @@ function yearLabel(start: number): string {
   return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 }
 
-function difference(current: number, previous: number): number {
+function difference(current: number, previous: number): number | null {
   const value = current - previous;
-  if (!Number.isSafeInteger(value)) throw new RangeError("Financial difference exceeds safe INR range.");
-  return value;
+  return Number.isSafeInteger(value) ? value : null;
 }
 
 /** Analyze selected, validated and normalized accounts only. No source values are modified. */
@@ -85,6 +85,7 @@ export function analyzeFinancials(selection: FinancialSelection): FinancialAnaly
 
   const starts = [...byYear.keys(), ...unavailable.keys()].sort((a, b) => a - b);
   const annual: AnnualFinancials[] = [];
+  const calculationIssues: QualityIssue[] = [];
   if (starts.length) {
     const first = starts[0];
     const last = starts[starts.length - 1];
@@ -108,11 +109,25 @@ export function analyzeFinancials(selection: FinancialSelection): FinancialAnaly
           comparison: null });
         continue;
       }
+      const revenueDifference = previous && previous.revenue > 0
+        ? difference(current.revenue, previous.revenue) : null;
+      const profitDifference = previous ? difference(current.profit, previous.profit) : null;
+      if (previous && (profitDifference === null || (previous.revenue > 0 && revenueDifference === null))) {
+        calculationIssues.push({
+          id: `financial-range:${financialYear}`, severity: "error",
+          description: `An annual difference for FY ${financialYear} exceeds the safe INR range.`,
+          affectedFilingIds: [previous.source.filingId, current.source.filingId]
+            .filter((id): id is string => id !== null),
+          sourceIndices: [previous.source.index, current.source.index],
+          recommendedTreatment: "Leave the affected comparison unavailable and review the amounts.",
+          affectsFinancialCalculations: true,
+        });
+      }
       const comparison: FinancialComparison | null = previous ? {
         previousYear: yearLabel(start - 1),
-        revenueGrowthPct: previous.revenue > 0
-          ? difference(current.revenue, previous.revenue) / previous.revenue * 100 : null,
-        profitMovementInr: difference(current.profit, previous.profit),
+        revenueGrowthPct: previous.revenue > 0 && revenueDifference !== null
+          ? revenueDifference / previous.revenue * 100 : null,
+        profitMovementInr: profitDifference,
         sources: [previous.source, current.source],
       } : null;
       annual.push({
@@ -139,5 +154,6 @@ export function analyzeFinancials(selection: FinancialSelection): FinancialAnaly
     lossMakingYears: reported.filter((point) => point.profitInr !== null && point.profitInr < 0),
     missingYears: annual.filter((point) => point.status === "missing").map((point) => point.financialYear),
     unavailableYears: annual.filter((point) => point.status === "unavailable").map((point) => point.financialYear),
+    calculationIssues,
   };
 }

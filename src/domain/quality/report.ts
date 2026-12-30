@@ -5,6 +5,7 @@ export function reportDataQuality(
   unique: readonly NormalizedFiling[],
   primary: readonly NormalizedFiling[],
   occurrences: readonly NormalizedFiling[] = unique,
+  unavailableYears: readonly string[] = [],
 ): QualityIssue[] {
   const issues: QualityIssue[] = [];
   for (const record of occurrences) {
@@ -33,6 +34,7 @@ export function reportDataQuality(
         return year === before || year === after;
       });
       const year = `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
+      if (unavailableYears.includes(year)) continue;
       issues.push({
         id: `missing-accounts:${year}`, severity: "warning",
         description: `No validated accounts record for FY ${year} in this dataset.`,
@@ -53,7 +55,8 @@ export function reportDataQuality(
     const year = Number(current.filing.financial_year?.slice(0, 4));
     const baseline = prev.accounts?.revenue.normalizedInr;
     const revenue = current.accounts?.revenue.normalizedInr;
-    if (year !== prevYear + 1 || baseline === undefined || baseline <= 0 || revenue === undefined) continue;
+    if (year !== prevYear + 1 || baseline === undefined || baseline <= 0 || revenue === undefined ||
+      !Number.isSafeInteger(revenue - baseline)) continue;
     const change = (revenue - baseline) / baseline * 100;
     if (Math.abs(change) < 90) continue;
     issues.push({
@@ -75,7 +78,8 @@ export function reportDataQuality(
     const profit = current.accounts?.profit.normalizedInr;
     // Sign changes are described by the financial analysis without a percentage.
     if (year !== prevYear + 1 || baseline === undefined || profit === undefined ||
-      baseline === 0 || profit === 0 || Math.sign(baseline) !== Math.sign(profit)) continue;
+      baseline === 0 || profit === 0 || Math.sign(baseline) !== Math.sign(profit) ||
+      !Number.isSafeInteger(profit - baseline)) continue;
     const change = (profit - baseline) / Math.abs(baseline) * 100;
     if (Math.abs(change) < 90) continue;
     issues.push({

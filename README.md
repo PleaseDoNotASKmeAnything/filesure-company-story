@@ -1,40 +1,78 @@
 # FileSure Company Story
 
-Next.js foundation and deterministic filing-processing layer for the company story. The dashboard is planned in [the architecture document](docs/architecture.md).
+A responsive, filing-based view of a fictional Indian company. The application turns the supplied MCA-style records into financial trends, a corporate timeline and an evidence-linked data-quality report.
 
-## Local development
+## Features
 
-Use Node.js 24 (the version used for setup) and npm.
+- Reported revenue, profit/loss, margins and year-on-year comparisons in INR
+- Revenue and profit charts, annual figures and deterministic observations
+- Filing-date timeline with director, shareholder, capital and loan information
+- Quality findings that distinguish confirmed data conditions from unverified observations
+- Original filing inspection, including raw JSON and revised-account selection
+- Responsive layouts, keyboard-accessible controls and explicit missing-data states
 
-1. Run `npm ci` to install the locked dependencies.
-2. Run `npm run dev` and open the local URL printed by Next.js.
-3. Run `npm run typecheck`, `npm run lint` and `npm test` to check the project.
-4. Run `npm run build` to check a production build.
+## Requirements
 
-## Data
+Use Node.js 24 and npm. The repository includes an `.nvmrc` and a lockfile. No database, API key or environment variables are required.
 
-`input/filings.json` is the original supplied file. `public/data/filings.json` is a byte-for-byte copy for the requested public data location. If the supplied dataset changes, update the copy and verify the hashes match. Neither file should be rewritten by data processing.
+## Run locally
 
-## Structure
+```sh
+npm ci
+npm run dev
+```
 
-- `src/app/` contains the App Router shell and global styles.
-- `src/components/ui/` contains locally owned shadcn/ui-style primitives.
-- `src/domain/` contains validation, normalization, duplicate detection, revision selection and quality reporting.
-- `src/domain/timeline.ts` projects distinct filings into filing-date events, including superseded and revised accounts.
-- `src/domain/quality/anomalies.ts` explains findings with classification, evidence, handling and recommended treatment.
-- `tests/domain/` contains unit and supplied-data integration tests.
-- `docs/` contains the assignment, requirements, audit and architecture.
+Open the local URL printed by Next.js. The story is at `/` and the public JSON copy is at `/data/filings.json`.
 
-## Processing
+For a production-mode check:
 
-The pure `processDataset` function in `src/domain/process-dataset.ts` accepts parsed JSON as unknown. Its result includes the original source occurrences, normalized records, unique records, primary accounts, revision history and structured quality issues. Filing references contain the ID and zero-based source index.
+```sh
+npm run build
+npm run start
+```
 
-Invalid records are retained in the source registry and excluded from processing. Conflicting IDs and ambiguous accounts versions are excluded from primary selection. Dates accept ISO or unambiguous day-first slash notation. Monetary conversion requires whole, safe-integer INR values. The 90% revenue-change rule flags observations for review and does not change values.
+## Verify changes
 
-The result also includes `financialAnalysis` and `financialObservations`. Annual metrics reference selected filings; comparisons reference both years. Missing years have null metrics and boundary references. Margins are profit divided by positive revenue, expressed as a percentage. Revenue growth requires a positive prior-year revenue and consecutive reported years. Profit movement is the signed INR difference. Percentages retain full calculation precision until display.
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-The observation rules identify losses, loss-to-profit transitions, revenue contractions, growth of at least 50%, and unusual absolute revenue changes of at least 90%. These thresholds are screening choices. Tied extrema are all returned, and unresolved versions are marked unavailable.
+`npm run check` runs all four checks. Use `npm run test:watch` for interactive testing. See [testing instructions](docs/testing.md) for the test scope and browser checks.
 
-The processing result includes `timeline` and `anomalies`. Timeline dates are filing dates, with original source values and indices attached. Anomaly rules also screen same-sign profit changes of at least 90%. A possible loan relationship is flagged for review using lender and amount, without asserting a verified loan match.
+## Data and provenance
 
-The supplied file contains 19 records and 18 distinct IDs. See [the audit](docs/data-quality-notes.md) for expected values and limitations.
+`input/filings.json` is the supplied source used by the application at build time. `public/data/filings.json` is a byte-identical public copy. Update both deliberately when replacing the dataset and run the checks. The source is never mutated by the processing layer.
+
+The supplied fictional dataset contains 19 records, 18 distinct IDs and 8 primary annual accounts years. The FY 2021–22 revision S1171 is selected over S1166. Missing years remain missing, and unusual changes are flagged for verification. See the [data-quality audit](docs/data-quality-notes.md) for original values and limitations.
+
+## Project layout
+
+| Location | Purpose |
+| --- | --- |
+| `src/app/` | App Router page, layout, styles and error boundary |
+| `src/domain/` | Validation, normalization, selection, analysis, timeline and quality rules |
+| `src/components/` | Charts, story sections, navigation and source inspection |
+| `src/lib/` | Display formatting and the story view model |
+| `tests/` | Domain, source-integrity and UI rendering tests |
+| `docs/` | Architecture, audit, deployment, testing and release notes |
+| `.github/workflows/` | GitHub Actions verification |
+
+## Deployment
+
+Import the GitHub repository into Vercel using the Next.js preset and Node.js 24. Keep the repository root as the project root. Vercel can install dependencies from the npm lockfile and run the build script. No environment variables are needed. Follow the [deployment guide](docs/deployment.md) and [release checklist](docs/release-checklist.md).
+
+The repository has not been deployed as part of this preparation. Record the actual URL after verifying the deployment.
+
+## Documentation
+
+- [Current architecture](docs/architecture-current.md)
+- [Original architecture proposal](docs/architecture.md)
+- [Data-quality audit](docs/data-quality-notes.md)
+- [Design review](docs/design-review.md)
+- [Testing](docs/testing.md)
+- [AI tool usage](docs/ai-usage.md)
+
+All metrics and observations are generated by deterministic TypeScript rules. No LLM or external service is called by the application.
