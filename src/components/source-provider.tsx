@@ -59,9 +59,9 @@ export function SourceProvider({ sources, children }: { sources: ViewSource[]; c
   );
 }
 
-export function SourceButton({ index, id, className = "" }: { index: number; id: string | null; className?: string }) {
+export function SourceButton({ index, id, className = "", tabIndex }: { index: number; id: string | null; className?: string; tabIndex?: number }) {
   const open = useContext(SourceContext);
-  return <button type="button" className={`source-chip ${className}`} onClick={() => open(index)}
+  return <button type="button" className={`source-chip ${className}`} tabIndex={tabIndex} onClick={() => open(index)}
     aria-label={`Inspect filing ${id ?? index + 1}`}>
     {id ?? `Record ${index + 1}`}
   </button>;

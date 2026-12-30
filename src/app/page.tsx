@@ -1,6 +1,8 @@
 import { FinancialSection, Overview, QualitySection, SourcesSection, StoryError, TimelineSection } from "@/components/story-sections";
 import { SourceProvider } from "@/components/source-provider";
 import { StoryNavigation } from "@/components/story-navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
+import Image from "next/image";
 import { getStoryView } from "@/lib/story-view";
 
 export default function Home() {
@@ -11,17 +13,12 @@ export default function Home() {
     <header className="site-header">
       <div className="header-inner">
         <a href="#overview" className="brand" aria-label="FileSure company story home">
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path d="M8 22V10h16M8 15h12M13 22v-7" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M18 22v-3h6" stroke="#a9d7bb" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span>FileSure<span className="brand-period">.</span></span>
+          <Image src="/brand/filesure-logo.png" alt="" width={1985} height={293} priority unoptimized />
         </a>
         <span className="header-divider" aria-hidden="true" />
         <span className="header-product">Company intelligence</span>
         <StoryNavigation />
+        <ThemeToggle />
       </div>
     </header>
     <main id="main-content" className="page-shell">
