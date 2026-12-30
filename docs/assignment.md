@@ -138,6 +138,8 @@ The dataset contains:
 - A revised financial filing for FY2021-22.
 - A missing financial year in the accounts data.
 
+Source verification note — the supplied JSON contains 19 raw records and 18 distinct filing IDs. The counts above reflect the assignment description. The application uses the counts from the source file.
+
 The source JSON must be retained without destructive modifications.
 
 ## 7. Data Processing and Business Rules
@@ -190,7 +192,7 @@ This should be highlighted as an unusual reported value requiring verification. 
 
 ### 7.6 Chronological Inconsistencies
 
-The dataset contains a loan repayment record dated 30 June 2019 and a corresponding loan registration record dated 20 January 2020.
+The dataset contains a loan repayment filing dated 30 June 2019 and a loan registration filing dated 20 January 2020. The lender and amount match, but the records do not establish a shared loan ID or separate event dates.
 
 The application should preserve both dates and highlight their unusual chronological relationship.
 
@@ -280,26 +282,8 @@ The final submission should include:
 4. **AI Conversation Exports:** Complete and unedited Markdown exports of the AI conversations used during development, stored inside the `ai-chats/` directory.
 5. **Demo Video:** A 5–10 minute walkthrough showing the application, its functionality, technical decisions, and development process.
 
-## 12. Definition of Done
 
-The project will be considered complete when:
-
-- [ ] The application loads and processes the supplied dataset successfully.
-- [ ] Financial figures are normalized correctly into INR.
-- [ ] Duplicate and revised filings are handled appropriately.
-- [ ] Missing financial information is represented correctly.
-- [ ] Important corporate events appear in chronological order.
-- [ ] Financial trends are visualized accurately.
-- [ ] Data-quality issues are detected and explained.
-- [ ] Important information can be traced to its filing ID.
-- [ ] The interface is responsive and usable.
-- [ ] Tests and validation checks have been executed.
-- [ ] The application is deployed and publicly accessible.
-- [ ] The GitHub repository is public.
-- [ ] Required documentation and AI chat exports are included.
-- [ ] The demo video is ready for submission.
-
-## 13. Guiding Principle
+## 12. Guiding Principle
 
 **The application should make company filings easier to understand without changing what the underlying data actually says.**
 

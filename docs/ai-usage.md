@@ -1,6 +1,6 @@
 # AI tool usage disclosure
 
-OpenAI Codex assisted with requirements analysis, architecture, TypeScript implementation, tests, interface design, QA and release documentation during this project conversation. The generated changes were checked with the repository's automated commands and local browser review as recorded in the release checklist.
+OpenAI Codex assisted with requirements analysis, architecture, TypeScript implementation, tests, interface design, QA and release documentation during this project conversation. Automated checks and local browser reviews were used during development.
 
 The application does not call an LLM. Financial calculations, filing selection, anomaly detection and observations use deterministic TypeScript rules. No API key is required.
 
