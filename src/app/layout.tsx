@@ -15,10 +15,10 @@ const geistMono = localFont({
 });
 
 const themeInit = `(function(){
-  var key='filesure-theme', root=document.documentElement, media=window.matchMedia('(prefers-color-scheme: dark)');
+  var key='filesure-theme', root=document.documentElement;
   function saved(){try{return localStorage.getItem(key)}catch(e){return null}}
   function sync(){
-    var value=saved(), theme=value==='dark'||value==='light'?value:media.matches?'dark':'light';
+    var value=saved(), theme=value==='dark'?'dark':'light';
     root.dataset.theme=theme;
     var input=document.getElementById('theme-switch');
     if(input)input.checked=theme==='dark';
@@ -32,7 +32,6 @@ const themeInit = `(function(){
     try{localStorage.setItem(key,theme)}catch(e){}
   });
   window.addEventListener('storage',function(event){if(event.key===key||event.key===null)sync()});
-  media.addEventListener('change',function(){if(!saved())sync()});
 })();`;
 
 export const metadata: Metadata = {
