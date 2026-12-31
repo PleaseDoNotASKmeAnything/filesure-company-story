@@ -1,0 +1,3 @@
+# Chat 17
+
+the view annual figure and sources , on selecting a given FY is not showing any data for the year and is set on showing the data only of FY2024-25 so allign the data of specific year to their respective data and when when on selecting the year give the data for the selected year also remove the "enter another year" option and instead of displaying 'FY 2020-21 No Accounts' simply show FY 2020-21 and when the user clicks on any year which has no data available then only show no data , also remove the drop down feature for view annual figures and sources , just show it as a section on the page
