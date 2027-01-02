@@ -49,7 +49,7 @@ export function getStoryView(input: unknown = filings) {
     observationRank(a.kind) - observationRank(b.kind) || b.financialYear.localeCompare(a.financialYear));
   return {
     ...story, sources, anomalies, observations, latest, firstYear, lastYear, people, returns,
-    incorporationDate: incorporation?.filedDate ?? null,
+    incorporationFiledDate: incorporation?.filedDate ?? null,
     incorporationSource: incorporation?.ref ?? null,
     initialDirectors: initial?.directors ?? [],
     initialCapital: incorporation?.amounts?.capital_inr?.normalizedInr ?? null,

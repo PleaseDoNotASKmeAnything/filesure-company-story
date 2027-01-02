@@ -7,6 +7,11 @@ export function formatInr(value: number | null | undefined): string {
   return `${value < 0 ? "−" : ""}₹${integer.format(Math.abs(value))}`;
 }
 
+export function formatSignedInr(value: number | null | undefined): string {
+  if (value == null) return "Not available";
+  return `${value > 0 ? "+" : ""}${formatInr(value)}`;
+}
+
 /** Display formatting only. The underlying metrics remain in INR. */
 export function formatCompactInr(value: number | null | undefined): string {
   if (value == null) return "Not available";

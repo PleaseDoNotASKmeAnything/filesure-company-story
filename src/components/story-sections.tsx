@@ -1,7 +1,7 @@
 import { ArrowUpRight, FileText } from "lucide-react";
 import type { StoryView } from "@/lib/story-view";
 import { buildStoryHighlights } from "@/lib/story-highlights";
-import { formatCompactInr, formatDate, formatPercent, formatYear } from "@/lib/format";
+import { formatCompactInr, formatDate, formatInr, formatPercent, formatYear } from "@/lib/format";
 import { FinancialChart } from "./financial-chart";
 import { AnnualFigures, FinancialInsights } from "./financial-explorer";
 import { PeopleList, SourceRegister } from "./record-lists";
@@ -46,8 +46,11 @@ export function Overview({ story }: { story: StoryView }) {
       <a className="outline-action" href="#sources"><FileText size={16} aria-hidden="true" /> Source filings <ArrowUpRight size={15} aria-hidden="true" /></a>
     </div>
     <div className="profile-meta">
-      <div><span>Incorporated</span><strong>{formatDate(story.incorporationDate)}</strong>
+      <div><span>Incorporation filing date</span><strong>{formatDate(story.incorporationFiledDate)}</strong>
         {story.incorporationSource && <SourceButton index={story.incorporationSource.index} id={story.incorporationSource.filingId} />}</div>
+      <div><span>Initial share capital</span><strong>{formatInr(story.initialCapital)}</strong>
+        {story.incorporationSource && story.initialCapital !== null &&
+          <SourceButton index={story.incorporationSource.index} id={story.incorporationSource.filingId} />}</div>
       <div><span>Reporting period</span><strong>{story.firstYear && story.lastYear
         ? `${formatYear(story.firstYear)} to ${formatYear(story.lastYear)}` : "Not available"}</strong></div>
       <div><span>Filings</span><strong>{story.distinctCount} distinct</strong><span className="meta-muted">({story.sources.length} records)</span></div>

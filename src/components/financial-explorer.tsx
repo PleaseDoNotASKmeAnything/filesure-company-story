@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, X } from "lucide-react";
 import type { AnnualFinancials } from "@/domain/financials";
 import type { StoryView } from "@/lib/story-view";
-import { formatInr, formatPercent, formatYear } from "@/lib/format";
+import { formatInr, formatPercent, formatSignedInr, formatYear } from "@/lib/format";
 import { SourceButton } from "./source-provider";
 
 export function AnnualFigures({ data }: { data: readonly AnnualFinancials[] }) {
@@ -27,8 +27,18 @@ export function AnnualFigures({ data }: { data: readonly AnnualFinancials[] }) {
                 <div><dt>Profit / loss</dt><dd>{formatInr(point.profitInr)}</dd></div>
                 <div><dt>Profit margin</dt><dd>{formatPercent(point.profitMarginPct)}</dd></div>
                 <div><dt>Revenue change</dt><dd>{formatPercent(point.comparison?.revenueGrowthPct)}</dd></div>
+                <div><dt>Profit change</dt><dd>{formatSignedInr(point.comparison?.profitMovementInr)}</dd></div>
               </dl>
-              {point.sources.length > 0 && <div className="source-list"><span className="source-label">Source</span>
+              {point.comparison && <div className="annual-comparison">
+                <span>Changes vs FY {formatYear(point.comparison.previousYear)}</span>
+                <div className="source-list"><span className="source-label">Comparison filings</span>
+                  {point.comparison.sources.map((source, index) => <span className="comparison-source" key={source.index}>
+                    FY {formatYear(index === 0 ? point.comparison!.previousYear : point.financialYear)}
+                    <SourceButton index={source.index} id={source.filingId} />
+                  </span>)}
+                </div>
+              </div>}
+              {!point.comparison && point.sources.length > 0 && <div className="source-list"><span className="source-label">Source</span>
                 {point.sources.map((source) => <SourceButton key={source.index} index={source.index} id={source.filingId} />)}
               </div>}
                 </>}
